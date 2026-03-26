@@ -1,0 +1,54 @@
+name: Build Executables
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:          # allows triggering manually from the GitHub UI
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false        # let both builds run even if one fails
+      matrix:
+        include:
+          - os: windows-latest
+            label: Windows
+          - os: macos-latest
+            label: macOS
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install pyinstaller numpy matplotlib
+
+      - name: Build with PyInstaller
+        run: python -m PyInstaller ISLM_ADAS_Model.spec
+
+      # ── Windows: upload the .exe directly ─────────────────────────────────
+      - name: Upload Windows executable
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ISLM_ADAS_Model-Windows
+          path: dist/ISLM_ADAS_Model.exe
+
+      # ── macOS: zip the .app bundle first (preserves permissions) ──────────
+      - name: Zip macOS app bundle
+        if: runner.os == 'macOS'
+        run: cd dist && zip -r ../ISLM_ADAS_Model-macOS.zip ISLM_ADAS_Model.app
+
+      - name: Upload macOS app bundle
+        if: runner.os == 'macOS'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ISLM_ADAS_Model-macOS
+          path: ISLM_ADAS_Model-macOS.zip

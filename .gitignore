@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+#Virtual environment
+.venv/
+venv/
+env/
+
+#PyInstaller build artifacts
+build/
+dist/
+*.spec.bak
+
+#IDE
+.idea/
+
+# Claude Code
+.claude/
+
+# OS
+Thumbs.db
+.DS_Store
